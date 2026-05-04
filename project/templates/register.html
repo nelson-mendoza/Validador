@@ -1,0 +1,74 @@
+# PROYECTO DE PRÁCTICA PRE-CS50X. Generado con Qwen Coder para estudio. Autor revisará, ejecutará y adaptará cada módulo.
+<!-- 📘 CS50 Concept: Form Validation -> Validación en cliente con HTML5 -->
+<!-- 📘 CS50 Concept: User Experience -> Confirmación de contraseña para evitar errores -->
+
+{% extends "layout.html" %}
+
+{% block title %}Registro - Validador{% endblock %}
+
+{% block main %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2 class="auth-title">Crear Cuenta</h2>
+        
+        <!-- 📘 CS50 Concept: Form Method POST -> Envío seguro de datos sensibles -->
+        <form action="{{ url_for('register') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username" class="form-label">Usuario</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    class="form-input"
+                    required
+                    minlength="3"
+                    maxlength="20"
+                    pattern="[a-zA-Z][a-zA-Z0-9_]*"
+                    autocomplete="username"
+                    placeholder="Ej: juan_perez"
+                >
+                <small class="form-hint">3-20 caracteres, letras, números y guiones bajos</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="form-input"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                >
+                <small class="form-hint">Mínimo 6 caracteres</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm" class="form-label">Confirmar Contraseña</label>
+                <!-- 📘 CS50 Concept: Client-side Validation -> Verificación visual de coincidencia -->
+                <input 
+                    type="password" 
+                    id="confirm" 
+                    name="confirm" 
+                    class="form-input"
+                    required
+                    minlength="6"
+                    autocomplete="new-password"
+                    placeholder="••••••••"
+                >
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                Registrarse
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>¿Ya tienes cuenta?</p>
+            <a href="{{ url_for('login') }}" class="auth-link">Inicia sesión</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

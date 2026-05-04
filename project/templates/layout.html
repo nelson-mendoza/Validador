@@ -1,0 +1,72 @@
+# PROYECTO DE PRÁCTICA PRE-CS50X. Generado con Qwen Coder para estudio. Autor revisará, ejecutará y adaptará cada módulo.
+<!-- 📘 CS50 Concept: HTML Template Inheritance -> Layout base que extienden otras plantillas -->
+<!-- 📘 CS50 Concept: Responsive Design -> Meta viewport para mobile-first -->
+<!-- 📘 CS50 Concept: Accessibility -> ARIA labels y estructura semántica -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Validador Determinista{% endblock %}</title>
+    
+    <!-- 📘 CS50 Concept: CSS External Stylesheet -> Hoja de estilos separada -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 📘 CS50 Concept: Semantic HTML -> Header con navegación -->
+    <header class="site-header">
+        <div class="container">
+            <h1 class="logo">🔍 Validador Determinista</h1>
+            
+            <!-- 📘 CS50 Concept: Conditional Rendering -> Mostrar menú según estado de sesión -->
+            <nav class="main-nav">
+                {% if session.user_id %}
+                    <span class="user-greeting">Hola, {{ session.username }}</span>
+                    <a href="{{ url_for('index') }}" class="nav-link">Validar</a>
+                    <a href="{{ url_for('history') }}" class="nav-link">Historial</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link nav-logout">Salir</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('register') }}" class="nav-link nav-register">Registro</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- 📘 CS50 Concept: Flash Messages -> Sistema de notificaciones temporales -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- 📘 CS50 Concept: Content Block -> Área principal variable por plantilla -->
+    <main class="main-content">
+        <div class="container">
+            {% block main %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- 📘 CS50 Concept: Footer -> Pie de página informativo -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>Proyecto de práctica CS50x - Validador Determinista de Reglas Fijas</p>
+            <p class="footer-note">Diseñado para estudio académico</p>
+        </div>
+    </footer>
+
+    <!-- 📘 CS50 Concept: JavaScript External File -> Script separado para mejor organización -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

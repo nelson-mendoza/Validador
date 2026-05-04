@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}Validador de Proyectos{% endblock %}
+
+{% block main %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">📝 Nueva Solicitud de Proyecto</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="/validate" method="POST" id="validationForm">
+                        
+                        <!-- Sección 1: Datos de Usuario (Simulación de contexto) -->
+                        <h6 class="text-muted mb-3 border-bottom pb-2">1. Datos de Seguridad</h6>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Corporativo</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="nombre@empresa.com" required>
+                            <div class="form-text">Debe ser un email válido.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password_check" class="form-label">Confirmar Contraseña</label>
+                            <input type="password" class="form-control" id="password_check" name="password_check" placeholder="Mínimo 8 car., mayús y núm." required>
+                        </div>
+
+                        <!-- Sección 2: Datos del Proyecto (Nueva Lógica de Negocio) -->
+                        <h6 class="text-muted mt-4 mb-3 border-bottom pb-2">2. Detalles del Proyecto</h6>
+                        
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Título del Proyecto</label>
+                            <input type="text" class="form-control" id="title" name="title" placeholder="Ej: Migración a la Nube" required minlength="6">
+                            <div class="form-text">Mínimo 6 caracteres.</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="budget" class="form-label">Presupuesto ($)</label>
+                                <input type="number" class="form-control" id="budget" name="budget" placeholder="0.00" step="0.01" min="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Categoría</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="select" selected disabled>Seleccionar...</option>
+                                    <option value="Desarrollo">Desarrollo Software</option>
+                                    <option value="Infraestructura">Infraestructura</option>
+                                    <option value="Seguridad">Ciberseguridad</option>
+                                    <option value="Datos">Ciencia de Datos</option>
+                                    <option value="Marketing">Marketing Digital</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                🚀 Validar Solicitud
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="/history" class="text-decoration-none">Ver historial de solicitudes &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script específico para validación visual previa -->
+<script>
+    document.getElementById('validationForm').addEventListener('submit', function(e) {
+        const budget = parseFloat(document.getElementById('budget').value);
+        if (budget <= 0) {
+            e.preventDefault();
+            alert('⚠️ El presupuesto debe ser mayor a 0.');
+            document.getElementById('budget').focus();
+        }
+    });
+</script>
+{% endblock %}

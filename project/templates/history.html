@@ -1,0 +1,166 @@
+{% extends "layout.html" %}
+
+{% block title %}Historial y Estadísticas{% endblock %}
+
+{% block main %}
+<div class="container-fluid mt-4">
+    
+    <!-- Dashboard de Estadísticas (Nueva Funcionalidad 2) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="text-secondary">📊 Dashboard de Rendimiento</h3>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <!-- Tarjetas de Resumen -->
+        <div class="col-md-3 mb-3">
+            <div class="card bg-light border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-muted">Total Solicitudes</h5>
+                    <p class="display-4 fw-bold">{{ stats.total }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success bg-opacity-10 border-success border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-success">Aprobadas</h5>
+                    <p class="display-4 fw-bold">{{ stats.approved_count }}</p>
+                    <small>{{ ((stats.approved_count / stats.total) * 100)|round if stats.total > 0 else 0 }}% Tasa éxito</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger bg-opacity-10 border-danger border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-danger">Rechazadas</h5>
+                    <p class="display-4 fw-bold">{{ stats.rejected_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary bg-opacity-10 border-primary border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">Puntaje Promedio</h5>
+                    <p class="display-4 fw-bold">{{ stats.avg_score }}</p>
+                    <small>/ 100 pts</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico Simple con CSS (Barras de progreso por categoría) -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">📈 Rendimiento por Categoría</h5>
+                </div>
+                <div class="card-body">
+                    {% if category_stats %}
+                        {% for cat in category_stats %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="fw-bold">{{ cat.category }}</span>
+                                <span class="text-muted">{{ cat.avg_score }} pts ({{ cat.count }} proyectos)</span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar 
+                                    {% if cat.avg_score >= 80 %}bg-success
+                                    {% elif cat.avg_score >= 60 %}bg-warning
+                                    {% else %}bg-danger{% endif %}" 
+                                    role="progressbar" 
+                                    style="width: {{ cat.avg_score }}%;" 
+                                    aria-valuenow="{{ cat.avg_score }}" aria-valuemin="0" aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No hay datos suficientes para mostrar estadísticas por categoría.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Búsqueda (Nueva Funcionalidad 3) -->
+    <div class="row mb-3 align-items-end">
+        <div class="col-md-6">
+            <h3 class="text-secondary">🗂️ Historial Detallado</h3>
+        </div>
+        <div class="col-md-6">
+            <form action="/history" method="GET" class="row g-2">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Buscar por título..." value="{{ current_search }}">
+                </div>
+                <div class="col-auto">
+                    <select name="verdict" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="APPROVED" {% if current_verdict == 'APPROVED' %}selected{% endif %}>Aprobados</option>
+                        <option value="REJECTED" {% if current_verdict == 'REJECTED' %}selected{% endif %}>Rechazados</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+                    <a href="/history" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Resultados -->
+    <div class="table-responsive bg-white shadow-sm rounded">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Proyecto</th>
+                    <th>Categoría</th>
+                    <th>Presupuesto</th>
+                    <th>Puntaje</th>
+                    <th>Veredicto</th>
+                    <th>Detalles</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for val in validations %}
+                <tr>
+                    <td><small>{{ val.created_at }}</small></td>
+                    <td class="fw-bold">{{ val.title }}</td>
+                    <td><span class="badge bg-info text-dark">{{ val.category }}</span></td>
+                    <td>${{ "%.2f"|format(val.budget) }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if val.score >= 80 %}bg-success
+                            {% elif val.score >= 60 %}bg-warning text-dark
+                            {% else %}bg-danger{% endif %}">
+                            {{ val.score }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if val.verdict == 'APPROVED' %}
+                            <span class="text-success fw-bold">✔ APROBADO</span>
+                        {% else %}
+                            <span class="text-danger fw-bold">✘ RECHAZADO</span>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-muted">{{ val.details[:50] }}...</small></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                        No se encontraron registros con los filtros actuales.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4 text-end">
+        <a href="/export" class="btn btn-success">📥 Exportar a CSV</a>
+    </div>
+</div>
+{% endblock %}
