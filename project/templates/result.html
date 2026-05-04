@@ -1,0 +1,113 @@
+# PROYECTO DE PRÁCTICA PRE-CS50X. Generado con Qwen Coder para estudio. Autor revisará, ejecutará y adaptará cada módulo.
+<!-- 📘 CS50 Concept: Result Display -> Presentación clara de resultados de validación -->
+<!-- 📘 CS50 Concept: Data Visualization -> Score visual con barra de progreso -->
+
+{% extends "layout.html" %}
+
+{% block title %}Resultado - Validador{% endblock %}
+
+{% block main %}
+<div class="result-container">
+    <div class="result-card {{ result.verdict|lower }}">
+        <!-- 📘 CS50 Concept: Conditional Styling -> Clase CSS según veredicto -->
+        <div class="result-header">
+            <h2 class="result-title">
+                {% if result.verdict == 'APPROVED' %}
+                    ✅ APROBADO
+                {% elif result.verdict == 'REJECTED' %}
+                    ❌ RECHAZADO
+                {% else %}
+                    ⚠️ REVISIÓN
+                {% endif %}
+            </h2>
+        </div>
+        
+        <!-- 📘 CS50 Concept: Score Visualization -> Barra de progreso animada -->
+        <div class="score-section">
+            <div class="score-display">
+                <span class="score-number">{{ result.score }}</span>
+                <span class="score-max">/ 100</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ result.score }}%"></div>
+            </div>
+        </div>
+        
+        <!-- 📘 CS50 Concept: Detail List -> Lista de detalles del resultado -->
+        <div class="details-section">
+            <h3>Detalle de Validación:</h3>
+            <ul class="details-list">
+                {% for detail in result.details %}
+                    <li class="detail-item">{{ detail }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <!-- 📘 CS50 Concept: Input Summary -> Resumen de datos ingresados -->
+        <div class="input-summary">
+            <h3>Datos Ingresados:</h3>
+            <dl class="summary-grid">
+                <dt>Username:</dt>
+                <dd>{{ input_data.username }}</dd>
+                
+                <dt>Email:</dt>
+                <dd>{{ input_data.email }}</dd>
+                
+                <dt>Edad:</dt>
+                <dd>{{ input_data.age }} años</dd>
+                
+                <dt>País:</dt>
+                <dd>{{ input_data.country }}</dd>
+                
+                <dt>Términos:</dt>
+                <dd>{{ 'Aceptados' if input_data.terms else 'No aceptados' }}</dd>
+            </dl>
+        </div>
+        
+        <!-- 📘 CS50 Concept: Navigation Actions -> Botones de acción -->
+        <div class="result-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                Nueva Validación
+            </a>
+            <a href="{{ url_for('history') }}" class="btn btn-primary">
+                Ver Historial
+            </a>
+        </div>
+    </div>
+    
+    <!-- 📘 CS50 Concept: LocalStorage Integration -> Guardar en caché local -->
+    <div class="cache-info">
+        <p>💾 Este resultado se ha guardado en tu historial y caché local</p>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// 📘 CS50 Concept: LocalStorage -> Almacenamiento offline de últimos resultados
+(function() {
+    const resultData = {
+        verdict: '{{ result.verdict }}',
+        score: {{ result.score }},
+        timestamp: new Date().toISOString(),
+        details: {{ result.details | tojson }}
+    };
+    
+    // Obtener caché existente
+    let cache = JSON.parse(localStorage.getItem('validationCache') || '[]');
+    
+    // Agregar nuevo resultado al inicio
+    cache.unshift(resultData);
+    
+    // Mantener solo últimos 5 resultados
+    if (cache.length > 5) {
+        cache = cache.slice(0, 5);
+    }
+    
+    // Guardar en localStorage
+    localStorage.setItem('validationCache', JSON.stringify(cache));
+    
+    console.log('✅ Resultado guardado en caché local');
+})();
+</script>
+{% endblock %}
+{% endblock %}
